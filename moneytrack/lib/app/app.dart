@@ -1,35 +1,20 @@
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'router/app_router.dart';
+import 'theme/app_theme.dart';
 
-class MoneyTrackApp extends StatelessWidget {
+class MoneyTrackApp extends ConsumerWidget {
   const MoneyTrackApp({super.key});
 
-  static const Color primaryColor = Color(0xFF2563EB);
-
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final router = ref.watch(routerProvider);
+
     return MaterialApp.router(
+      title: 'MoneyTrack',
       debugShowCheckedModeBanner: false,
-      routerConfig: appRouter,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: primaryColor,
-          primary: primaryColor,
-        ),
-        scaffoldBackgroundColor: const Color(0xFFF8FAFC),
-        filledButtonTheme: FilledButtonThemeData(
-          style: FilledButton.styleFrom(
-            minimumSize: const Size.fromHeight(52),
-            backgroundColor: primaryColor,
-            foregroundColor: Colors.white,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-          ),
-        ),
-      ),
+      theme: AppTheme.light(),
+      routerConfig: router,
     );
   }
 }

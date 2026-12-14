@@ -36,6 +36,11 @@ dependencies:
   # Icons
   cupertino_icons: ^1.0.8
 
+  # Security
+  flutter_secure_storage: ^9.2.2
+  local_auth: ^2.3.0
+  material_ui: ^1.13.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

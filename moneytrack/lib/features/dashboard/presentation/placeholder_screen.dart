@@ -1,5 +1,7 @@
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../workspace/presentation/workspace_switcher.dart';
 
 class PlaceholderScreen extends StatelessWidget {
   final String title;
@@ -16,24 +18,32 @@ class PlaceholderScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(title),
+        actions: const [
+          WorkspaceSwitcher(),
+        ],
       ),
       body: Center(
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
               icon,
-              size: 80,
+              size: 64,
               color: Theme.of(context).colorScheme.primary,
             ),
             const SizedBox(height: 16),
             Text(
-              '$title Page',
-              style: Theme.of(context).textTheme.headlineMedium,
+              title,
+              style: Theme.of(context).textTheme.headlineSmall,
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Halaman ini sedang dalam tahap pengembangan.',
+            Text(
+              'Coming soon di pertemuan berikutnya',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context)
+                    .colorScheme
+                    .onSurfaceVariant,
+              ),
             ),
           ],
         ),

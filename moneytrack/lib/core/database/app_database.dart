@@ -2,10 +2,10 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
-// Import tabel
 import 'tables/app_profiles.dart';
 import 'tables/workspaces.dart';
 import 'tables/categories.dart';
+import 'workspace_members.dart';
 
 part 'app_database.g.dart';
 
@@ -14,9 +14,11 @@ part 'app_database.g.dart';
     AppProfiles,
     Workspaces,
     Categories,
+    WorkspaceMembers,
   ],
 )
 class AppDatabase extends _$AppDatabase {
+  // Database utama untuk aplikasi.
   AppDatabase()
       : super(
     driftDatabase(
@@ -28,25 +30,28 @@ class AppDatabase extends _$AppDatabase {
     ),
   );
 
-  // Constructor untuk testing
+  // Database khusus testing.
+  // Menggunakan executor yang diberikan dari luar.
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-    onCreate: (m) async {
+    onCreate: (Migrator m) async {
       await m.createAll();
 
       await customStatement(
         'PRAGMA foreign_keys = ON',
       );
     },
-    onUpgrade: (m, from, to) async {
-      // Migrasi database
+    onUpgrade: (Migrator m, int from, int to) async {
+      if (from < 2) {
+        await m.createTable(workspaceMembers);
+      }
     },
-    beforeOpen: (details) async {
+    beforeOpen: (OpeningDetails details) async {
       await customStatement(
         'PRAGMA foreign_keys = ON',
       );
