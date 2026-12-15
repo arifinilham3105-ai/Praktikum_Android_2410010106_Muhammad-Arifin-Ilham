@@ -39,24 +39,27 @@ class ProfileRepository {
     final hash = PinHasher.hash(pin, salt);
     final id = const Uuid().v4();
 
-    await _db.into(_db.appProfiles).insert(
-      AppProfilesCompanion.insert(
-        id: id,
-        displayName: displayName.trim(),
-        pinHash: Value(hash),
-        pinSalt: Value(salt),
-        createdAt: DateTime.now(),
-      ),
-    );
+    await _db
+        .into(_db.appProfiles)
+        .insert(
+          AppProfilesCompanion.insert(
+            id: id,
+            displayName: displayName.trim(),
+            pinHash: Value(hash),
+            pinSalt: Value(salt),
+            createdAt: DateTime.now(),
+          ),
+        );
 
-    return (_db.select(_db.appProfiles)..where((t) => t.id.equals(id)))
-        .getSingle();
+    return (_db.select(
+      _db.appProfiles,
+    )..where((t) => t.id.equals(id))).getSingle();
   }
 
   /// Cari profil berdasarkan ID.
-  Future<AppProfile?> findById(String id) =>
-      (_db.select(_db.appProfiles)..where((t) => t.id.equals(id)))
-          .getSingleOrNull();
+  Future<AppProfile?> findById(String id) => (_db.select(
+    _db.appProfiles,
+  )..where((t) => t.id.equals(id))).getSingleOrNull();
 
   /// Verifikasi PIN.
   ///
@@ -85,18 +88,17 @@ class ProfileRepository {
     final salt = PinHasher.generateSalt();
     final hash = PinHasher.hash(newPin, salt);
 
-    await (_db.update(_db.appProfiles)..where((t) => t.id.equals(profileId)))
-        .write(AppProfilesCompanion(
-      pinHash: Value(hash),
-      pinSalt: Value(salt),
-    ));
+    await (_db.update(
+      _db.appProfiles,
+    )..where((t) => t.id.equals(profileId))).write(
+      AppProfilesCompanion(pinHash: Value(hash), pinSalt: Value(salt)),
+    );
   }
 
   /// Semua profil yang ada di device (untuk profile switcher).
-  Future<List<AppProfile>> getAll() =>
-      (_db.select(_db.appProfiles)
-        ..orderBy([(t) => OrderingTerm.asc(t.createdAt)]))
-          .get();
+  Future<List<AppProfile>> getAll() => (_db.select(
+    _db.appProfiles,
+  )..orderBy([(t) => OrderingTerm.asc(t.createdAt)])).get();
 }
 
 final profileRepositoryProvider = Provider<ProfileRepository>((ref) {

@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -38,26 +37,18 @@ class WorkspaceSwitcher extends ConsumerWidget {
         // Pilih workspace yang sudah ada
         if (value is Workspace) {
           try {
-            await ref
-                .read(authStateProvider.notifier)
-                .switchWorkspace(value);
+            await ref.read(authStateProvider.notifier).switchWorkspace(value);
 
             if (context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    'Berhasil berpindah ke ${value.name}',
-                  ),
-                ),
+                SnackBar(content: Text('Berhasil berpindah ke ${value.name}')),
               );
             }
           } catch (e) {
             if (context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text(
-                    'Gagal mengganti workspace: $e',
-                  ),
+                  content: Text('Gagal mengganti workspace: $e'),
                   backgroundColor: Colors.red,
                 ),
               );
@@ -84,10 +75,7 @@ class WorkspaceSwitcher extends ConsumerWidget {
                       ),
                       const SizedBox(width: 10),
                       Expanded(
-                        child: Text(
-                          ws.name,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                        child: Text(ws.name, overflow: TextOverflow.ellipsis),
                       ),
                       if (ws.id == active.id) ...[
                         const SizedBox(width: 8),
@@ -112,9 +100,7 @@ class WorkspaceSwitcher extends ConsumerWidget {
               );
             }
 
-            items.add(
-              const PopupMenuDivider(),
-            );
+            items.add(const PopupMenuDivider());
 
             items.add(
               const PopupMenuItem<Object>(
@@ -140,9 +126,7 @@ class WorkspaceSwitcher extends ConsumerWidget {
                   SizedBox(
                     width: 18,
                     height: 18,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                    ),
+                    child: CircularProgressIndicator(strokeWidth: 2),
                   ),
                   SizedBox(width: 10),
                   Text('Memuat workspace...'),
@@ -162,14 +146,9 @@ class WorkspaceSwitcher extends ConsumerWidget {
 
       child: Container(
         margin: const EdgeInsets.only(right: 12),
-        padding: const EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: 8,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: Theme.of(context)
-              .colorScheme
-              .surfaceContainerHighest,
+          color: Theme.of(context).colorScheme.surfaceContainerHighest,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
@@ -183,22 +162,15 @@ class WorkspaceSwitcher extends ConsumerWidget {
             ),
             const SizedBox(width: 8),
             ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxWidth: 130,
-              ),
+              constraints: const BoxConstraints(maxWidth: 130),
               child: Text(
                 active.name,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w600,
-                ),
+                style: const TextStyle(fontWeight: FontWeight.w600),
               ),
             ),
             const SizedBox(width: 4),
-            const Icon(
-              Icons.keyboard_arrow_down,
-              size: 20,
-            ),
+            const Icon(Icons.keyboard_arrow_down, size: 20),
           ],
         ),
       ),

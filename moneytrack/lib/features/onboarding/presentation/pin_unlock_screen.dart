@@ -135,8 +135,11 @@ class _PinUnlockScreenState extends ConsumerState<PinUnlockScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Spacer(),
-              Icon(Icons.lock_outline,
-                  size: 64, color: theme.colorScheme.primary),
+              Icon(
+                Icons.lock_outline,
+                size: 64,
+                color: theme.colorScheme.primary,
+              ),
               const SizedBox(height: 16),
               Text(
                 'Halo, ${profile.displayName}',
@@ -180,13 +183,13 @@ class _PinUnlockScreenState extends ConsumerState<PinUnlockScreen> {
                 onPressed: _verifying ? null : _verify,
                 child: _verifying
                     ? const SizedBox(
-                  height: 20,
-                  width: 20,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: Colors.white,
-                  ),
-                )
+                        height: 20,
+                        width: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
                     : const Text('Buka'),
               ),
               const SizedBox(height: 8),

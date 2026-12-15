@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -82,10 +81,7 @@ class _PinSetupScreenState extends ConsumerState<PinSetupScreen> {
     final colors = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Buat PIN'),
-        centerTitle: true,
-      ),
+      appBar: AppBar(title: const Text('Buat PIN'), centerTitle: true),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -128,7 +124,7 @@ class _PinSetupScreenState extends ConsumerState<PinSetupScreen> {
 
                   Text(
                     'Halo ${widget.displayName}, buat PIN 6 digit '
-                        'untuk mengamankan data keuangan kamu.',
+                    'untuk mengamankan data keuangan kamu.',
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: colors.onSurfaceVariant,
@@ -239,9 +235,7 @@ class _PinSetupScreenState extends ConsumerState<PinSetupScreen> {
                           Expanded(
                             child: Text(
                               _error!,
-                              style: TextStyle(
-                                color: colors.onErrorContainer,
-                              ),
+                              style: TextStyle(color: colors.onErrorContainer),
                             ),
                           ),
                         ],
@@ -263,20 +257,20 @@ class _PinSetupScreenState extends ConsumerState<PinSetupScreen> {
                       ),
                       child: _submitting
                           ? const SizedBox(
-                        width: 22,
-                        height: 22,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
-                        ),
-                      )
+                              width: 22,
+                              height: 22,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
                           : const Text(
-                        'Buat Profil',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
+                              'Buat Profil',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                     ),
                   ),
 
@@ -284,7 +278,7 @@ class _PinSetupScreenState extends ConsumerState<PinSetupScreen> {
 
                   Text(
                     'PIN digunakan untuk membuka aplikasi. '
-                        'Jangan bagikan PIN kepada orang lain.',
+                    'Jangan bagikan PIN kepada orang lain.',
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: colors.onSurfaceVariant,

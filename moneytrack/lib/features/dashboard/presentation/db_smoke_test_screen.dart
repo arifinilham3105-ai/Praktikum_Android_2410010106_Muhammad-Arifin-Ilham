@@ -4,73 +4,139 @@ import 'package:uuid/uuid.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_provider.dart';
+import '../../workspace/data/workspace_repository.dart';
+import '../../categories/data/category_repository.dart';
 
-/// Screen SEMENTARA untuk membuktikan DB berfungsi.
-/// Hapus di pertemuan berikutnya setelah ada profile screen asli.
 class DbSmokeTestScreen extends ConsumerStatefulWidget {
   const DbSmokeTestScreen({super.key});
 
   @override
-  ConsumerState<DbSmokeTestScreen> createState() => _State();
+  ConsumerState<DbSmokeTestScreen> createState() => _DbSmokeTestScreenState();
 }
 
-class _State extends ConsumerState<DbSmokeTestScreen> {
-  String _log = 'Tekan tombol untuk mulai test…';
+class _DbSmokeTestScreenState extends ConsumerState<DbSmokeTestScreen> {
+  String _log = 'Tekan tombol untuk mulai test...';
+  bool _isRunning = false;
 
   Future<void> _runTest() async {
+    if (_isRunning) return;
+
+    setState(() {
+      _isRunning = true;
+      _log = 'Sedang menjalankan pengujian...';
+    });
+
     final db = ref.read(appDatabaseProvider);
     final buffer = StringBuffer();
 
+    final profileId = const Uuid().v4();
+    String? workspaceId;
+
     try {
-      buffer.writeln('1. Database terbuka ✓');
+      buffer.writeln('1. Database berhasil dibuka ✓');
 
-      // Insert profile
-      final profileId = const Uuid().v4();
-      await db.into(db.appProfiles).insert(
-        AppProfilesCompanion.insert(
-          id: profileId,
-          displayName: 'Test User',
-          createdAt: DateTime.now(),
-        ),
+      // Membuat profile pengujian.
+      await db
+          .into(db.appProfiles)
+          .insert(
+            AppProfilesCompanion.insert(
+              id: profileId,
+              displayName: 'Test User',
+              createdAt: DateTime.now(),
+            ),
+          );
+
+      buffer.writeln('2. Insert profile berhasil ✓');
+
+      // Membuat workspace melalui repository.
+      final workspaceRepository = WorkspaceRepository(db);
+
+      final workspace = await workspaceRepository.createWorkspace(
+        name: 'Workspace Test',
+        type: 'personal',
+        ownerProfileId: profileId,
       );
-      buffer.writeln('2. Insert profile ✓  ($profileId)');
 
-      // Insert workspace
-      final wsId = const Uuid().v4();
-      await db.into(db.workspaces).insert(
-        WorkspacesCompanion.insert(
-          id: wsId,
-          name: 'Personal',
-          type: 'personal',
-          ownerProfileId: profileId,
-          createdAt: DateTime.now(),
-        ),
-      );
-      buffer.writeln('3. Insert workspace ✓');
+      workspaceId = workspace.id;
 
-      // Query
+      buffer.writeln('3. Insert workspace berhasil ✓');
+
+      // Mengambil kategori melalui CategoryRepository.
+      final categoryRepository = CategoryRepository(db);
+
+      final categories = await categoryRepository.forWorkspace(workspace.id);
+
+      buffer.writeln('4. Jumlah kategori: ${categories.length}');
+
+      if (categories.length == 13) {
+        buffer.writeln('5. Seed 13 kategori berhasil ✓');
+      } else {
+        buffer.writeln(
+          '5. GAGAL: kategori seharusnya 13, '
+          'tetapi ditemukan ${categories.length}',
+        );
+      }
+
+      // Menguji query profile dan workspace.
       final profiles = await db.select(db.appProfiles).get();
-      final workspaces = await db.select(db.workspaces).get();
 
-      buffer.writeln('4. Query ✓ — ${profiles.length} profile, '
-          '${workspaces.length} workspace');
+      final workspaces = await workspaceRepository.forProfile(profileId);
 
-      // Stream (reactive)
-      final streamCount = await db.select(db.appProfiles).watch().first;
-      buffer.writeln('5. Reactive stream ✓ — ${streamCount.length} rows');
+      buffer.writeln(
+        '6. Query berhasil: '
+        '${profiles.length} profile, '
+        '${workspaces.length} workspace',
+      );
 
-      buffer.writeln('\n              SEMUA TEST PASSED');
+      // Menguji reactive stream.
+      final streamProfiles = await db.select(db.appProfiles).watch().first;
 
-      // Cleanup supaya bisa test ulang
-      await db.delete(db.workspaces).go();
-      await db.delete(db.appProfiles).go();
-      buffer.writeln('6. Cleanup ✓');
-    } catch (e, st) {
-      buffer.writeln('\n  ERROR: $e');
-      buffer.writeln(st.toString().split('\n').take(3).join('\n'));
+      buffer.writeln(
+        '7. Reactive stream berhasil: '
+        '${streamProfiles.length} baris',
+      );
+
+      if (categories.length == 13) {
+        buffer.writeln('\nSEMUA TEST BERHASIL ✓');
+      } else {
+        buffer.writeln('\nTEST SELESAI, ADA HASIL YANG PERLU DIPERIKSA');
+      }
+    } catch (e, stackTrace) {
+      buffer.writeln('\nERROR: $e');
+      buffer.writeln(stackTrace.toString().split('\n').take(4).join('\n'));
+    } finally {
+      // Hapus hanya data yang dibuat oleh pengujian ini.
+      try {
+        if (workspaceId != null) {
+          await (db.delete(
+            db.categories,
+          )..where((table) => table.workspaceId.equals(workspaceId!))).go();
+
+          await (db.delete(
+            db.workspaceMembers,
+          )..where((table) => table.workspaceId.equals(workspaceId!))).go();
+
+          await (db.delete(
+            db.workspaces,
+          )..where((table) => table.id.equals(workspaceId!))).go();
+        }
+
+        await (db.delete(
+          db.appProfiles,
+        )..where((table) => table.id.equals(profileId))).go();
+
+        buffer.writeln('8. Cleanup data pengujian selesai ✓');
+      } catch (e) {
+        buffer.writeln('Cleanup gagal: $e');
+      }
+
+      if (mounted) {
+        setState(() {
+          _log = buffer.toString();
+          _isRunning = false;
+        });
+      }
     }
-
-    if (mounted) setState(() => _log = buffer.toString());
   }
 
   @override
@@ -83,15 +149,15 @@ class _State extends ConsumerState<DbSmokeTestScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const Text(
-              'Test ini akan insert 1 profile + 1 workspace, '
-                  'query balik, lalu hapus lagi.',
+              'Pengujian database, profile, workspace, '
+              'dan 13 kategori bawaan.',
               style: TextStyle(fontSize: 14),
             ),
             const SizedBox(height: 20),
             FilledButton.icon(
-              onPressed: _runTest,
+              onPressed: _isRunning ? null : _runTest,
               icon: const Icon(Icons.play_arrow),
-              label: const Text('Jalankan Test'),
+              label: Text(_isRunning ? 'Sedang Menguji...' : 'Jalankan Test'),
             ),
             const SizedBox(height: 24),
             Expanded(

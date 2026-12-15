@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
@@ -8,8 +7,7 @@ class CreateProfileScreen extends StatefulWidget {
   const CreateProfileScreen({super.key});
 
   @override
-  State<CreateProfileScreen> createState() =>
-      _CreateProfileScreenState();
+  State<CreateProfileScreen> createState() => _CreateProfileScreenState();
 }
 
 class _CreateProfileScreenState extends State<CreateProfileScreen> {
@@ -45,9 +43,7 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
     if (!mounted) return;
 
     // Pindah ke halaman PIN Setup.
-    context.go(
-      '${Routes.pinSetup}?name=$encodedName',
-    );
+    context.go('${Routes.pinSetup}?name=$encodedName');
   }
 
   @override
@@ -60,8 +56,8 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
           onPressed: _submitting
               ? null
               : () {
-            context.go(Routes.welcome);
-          },
+                  context.go(Routes.welcome);
+                },
         ),
       ),
 
@@ -73,18 +69,14 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
             children: [
               Text(
                 'Siapa yang akan menggunakan MoneyTrack?',
-                style: Theme.of(context)
-                    .textTheme
-                    .titleMedium,
+                style: Theme.of(context).textTheme.titleMedium,
               ),
 
               const SizedBox(height: 8),
 
               Text(
                 'Nama ini akan tampil di aplikasi.',
-                style: Theme.of(context)
-                    .textTheme
-                    .bodySmall,
+                style: Theme.of(context).textTheme.bodySmall,
               ),
 
               const SizedBox(height: 24),
@@ -100,9 +92,7 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                 decoration: const InputDecoration(
                   labelText: 'Nama',
                   hintText: 'Contoh: Budi',
-                  prefixIcon: Icon(
-                    Icons.person_outline,
-                  ),
+                  prefixIcon: Icon(Icons.person_outline),
                 ),
 
                 validator: (value) {
@@ -133,20 +123,20 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
 
                   child: _submitting
                       ? const SizedBox(
-                    width: 22,
-                    height: 22,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Colors.white,
-                    ),
-                  )
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
                       : const Text(
-                    'Lanjut',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
+                          'Lanjut',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                 ),
               ),
             ],

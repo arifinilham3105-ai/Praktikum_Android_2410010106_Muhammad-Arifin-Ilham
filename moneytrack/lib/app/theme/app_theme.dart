@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 import 'app_colors.dart';
 
@@ -44,10 +43,7 @@ class AppTheme {
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(
-            color: AppColors.border,
-            width: 1,
-          ),
+          side: const BorderSide(color: AppColors.border, width: 1),
         ),
         margin: EdgeInsets.zero,
       ),
@@ -62,28 +58,19 @@ class AppTheme {
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(
-            color: AppColors.border,
-          ),
+          borderSide: const BorderSide(color: AppColors.border),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(
-            color: AppColors.border,
-          ),
+          borderSide: const BorderSide(color: AppColors.border),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(
-            color: AppColors.primary,
-            width: 2,
-          ),
+          borderSide: const BorderSide(color: AppColors.primary, width: 2),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(
-            color: AppColors.danger,
-          ),
+          borderSide: const BorderSide(color: AppColors.danger),
         ),
       ),
 
@@ -94,10 +81,7 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
-          textStyle: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-          ),
+          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
         ),
       ),
 
@@ -112,12 +96,8 @@ class AppTheme {
 
           return TextStyle(
             fontSize: 12,
-            fontWeight: selected
-                ? FontWeight.w600
-                : FontWeight.w500,
-            color: selected
-                ? AppColors.primary
-                : AppColors.textSecondary,
+            fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+            color: selected ? AppColors.primary : AppColors.textSecondary,
           );
         }),
 
@@ -126,9 +106,7 @@ class AppTheme {
 
           return IconThemeData(
             size: 24,
-            color: selected
-                ? AppColors.primary
-                : AppColors.textSecondary,
+            color: selected ? AppColors.primary : AppColors.textSecondary,
           );
         }),
       ),

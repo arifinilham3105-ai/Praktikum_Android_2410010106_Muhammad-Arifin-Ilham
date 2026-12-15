@@ -28,11 +28,8 @@ class SecureStorage {
     return v == 'true';
   }
 
-  Future<void> setBiometricEnabled(String profileId, bool enabled) =>
-      _storage.write(
-        key: '$_kBiometricEnabled$profileId',
-        value: enabled.toString(),
-      );
+  Future<void> setBiometricEnabled(String profileId, bool enabled) => _storage
+      .write(key: '$_kBiometricEnabled$profileId', value: enabled.toString());
 }
 
 /// Provider singleton.

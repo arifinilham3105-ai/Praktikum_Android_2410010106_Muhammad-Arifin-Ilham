@@ -4,8 +4,10 @@ import 'package:drift_flutter/drift_flutter.dart';
 
 import 'tables/app_profiles.dart';
 import 'tables/workspaces.dart';
-import 'tables/categories.dart';
 import 'workspace_members.dart';
+import 'tables/accounts.dart';
+import 'tables/categories.dart';
+import 'tables/tags.dart';
 
 part 'app_database.g.dart';
 
@@ -13,12 +15,13 @@ part 'app_database.g.dart';
   tables: [
     AppProfiles,
     Workspaces,
-    Categories,
     WorkspaceMembers,
+    Accounts,
+    Categories,
+    Tags,
   ],
 )
 class AppDatabase extends _$AppDatabase {
-  // Database utama untuk aplikasi.
   AppDatabase()
       : super(
     driftDatabase(
@@ -30,28 +33,43 @@ class AppDatabase extends _$AppDatabase {
     ),
   );
 
-  // Database khusus testing.
-  // Menggunakan executor yang diberikan dari luar.
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-    onCreate: (Migrator m) async {
+    onCreate: (m) async {
       await m.createAll();
 
       await customStatement(
         'PRAGMA foreign_keys = ON',
       );
     },
-    onUpgrade: (Migrator m, int from, int to) async {
+    onUpgrade: (m, from, to) async {
       if (from < 2) {
         await m.createTable(workspaceMembers);
       }
+
+      if (from < 3) {
+        await m.createTable(accounts);
+        await m.createTable(tags);
+      }
+
+      if (from < 4) {
+        await m.addColumn(
+          categories,
+          categories.sortOrder,
+        );
+
+        await m.addColumn(
+          categories,
+          categories.color,
+        );
+      }
     },
-    beforeOpen: (OpeningDetails details) async {
+    beforeOpen: (details) async {
       await customStatement(
         'PRAGMA foreign_keys = ON',
       );

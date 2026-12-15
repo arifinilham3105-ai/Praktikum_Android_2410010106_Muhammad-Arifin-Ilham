@@ -3,150 +3,329 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+// ============================================================
+// DASHBOARD
+// ============================================================
+
 import '../../features/dashboard/presentation/placeholder_screen.dart';
+
+// ============================================================
+// ONBOARDING
+// ============================================================
+
 import '../../features/onboarding/presentation/welcome_screen.dart';
 import '../../features/onboarding/presentation/create_profile_screen.dart';
 import '../../features/onboarding/presentation/pin_setup_screen.dart';
 import '../../features/onboarding/presentation/pin_unlock_screen.dart';
 import '../../features/onboarding/presentation/splash_screen.dart';
+
+// ============================================================
+// PROFILE & AUTHENTICATION
+// ============================================================
+
 import '../../features/profile/presentation/auth_provider.dart';
 import '../../features/profile/presentation/auth_state.dart';
 import '../../features/profile/presentation/profile_screen.dart';
+
+// ============================================================
+// WORKSPACE
+// ============================================================
+
 import '../../features/workspace/presentation/create_workspace_screen.dart';
+
+// ============================================================
+// ACCOUNTS
+// ============================================================
+
+import '../../features/accounts/presentation/account_form_screen.dart';
+import '../../features/accounts/presentation/account_list_screen.dart';
+
+// ============================================================
+// CATEGORIES
+// ============================================================
+
+import '../../features/categories/presentation/category_form_screen.dart';
+import '../../features/categories/presentation/category_list_screen.dart';
+import '../../features/categories/presentation/tag_management_screen.dart';
+
+// ============================================================
+// ROUTE CONSTANTS
+// ============================================================
 
 class Routes {
   Routes._();
 
+  // Authentication
   static const String splash = '/';
   static const String welcome = '/welcome';
   static const String createProfile = '/profile/create';
   static const String pinSetup = '/pin-setup';
   static const String pinUnlock = '/pin-unlock';
+
+  // Workspace
   static const String createWorkspace = '/workspace/create';
 
+  // Main application
   static const String home = '/home';
   static const String transactions = '/transactions';
   static const String budget = '/budget';
   static const String reports = '/reports';
   static const String profile = '/profile';
+
+  // Accounts
+  static const String accounts = '/accounts';
+  static const String accountNew = '/accounts/new';
+
+  // Categories
+  static const String categories = '/categories';
+  static const String categoryNew = '/categories/new';
+
+  // Tags
+  static const String tags = '/tags';
 }
 
-// Router yang reaktif terhadap perubahan auth state.
+// ============================================================
+// NAVIGATOR GLOBAL KEYS
+// Setiap Navigator harus memiliki GlobalKey berbeda.
+// ============================================================
+
+final GlobalKey<NavigatorState> _rootNavigatorKey =
+GlobalKey<NavigatorState>(
+  debugLabel: 'moneytrack-root',
+);
+
+final GlobalKey<NavigatorState> _homeNavigatorKey =
+GlobalKey<NavigatorState>(
+  debugLabel: 'moneytrack-home',
+);
+
+final GlobalKey<NavigatorState> _transactionNavigatorKey =
+GlobalKey<NavigatorState>(
+  debugLabel: 'moneytrack-transactions',
+);
+
+final GlobalKey<NavigatorState> _budgetNavigatorKey =
+GlobalKey<NavigatorState>(
+  debugLabel: 'moneytrack-budget',
+);
+
+final GlobalKey<NavigatorState> _reportNavigatorKey =
+GlobalKey<NavigatorState>(
+  debugLabel: 'moneytrack-reports',
+);
+
+final GlobalKey<NavigatorState> _profileNavigatorKey =
+GlobalKey<NavigatorState>(
+  debugLabel: 'moneytrack-profile',
+);
+
+// ============================================================
+// MAIN APPLICATION ROUTES
+// ============================================================
+
+const List<String> _mainAppRoutes = [
+  Routes.home,
+  Routes.transactions,
+  Routes.budget,
+  Routes.reports,
+  Routes.profile,
+  Routes.accounts,
+  Routes.categories,
+  Routes.tags,
+];
+
+// ============================================================
+// CHECK MAIN APP ROUTE
+// Mengizinkan route utama dan route turunannya.
+// Contoh: /categories/new
+// ============================================================
+
+bool _isMainAppLocation(String location) {
+  return _mainAppRoutes.any((route) {
+    return location == route ||
+        location.startsWith('$route/');
+  });
+}
+
+// ============================================================
+// ONBOARDING LOCATION CHECK
+// ============================================================
+
+bool _isOnboardingLocation(String location) {
+  return location == Routes.welcome ||
+      location == Routes.createProfile ||
+      location == Routes.pinSetup;
+}
+
+// ============================================================
+// PIN LOCATION CHECK
+// ============================================================
+
+bool _isPinLocation(String location) {
+  return location == Routes.pinSetup ||
+      location == Routes.pinUnlock;
+}
+
+// ============================================================
+// ROUTER REFRESH NOTIFIER
+// ============================================================
+
+class _RouterRefreshNotifier extends ChangeNotifier {
+  _RouterRefreshNotifier(Ref ref) {
+    ref.listen(authStateProvider, (previous, next) {
+      notifyListeners();
+    });
+  }
+}
+
+// ============================================================
+// ROUTER PROVIDER
+// ============================================================
+
 final routerProvider = Provider<GoRouter>((ref) {
   final refreshNotifier = _RouterRefreshNotifier(ref);
 
-  ref.onDispose(refreshNotifier.dispose);
-
-  return GoRouter(
+  final router = GoRouter(
+    navigatorKey: _rootNavigatorKey,
     initialLocation: Routes.splash,
     refreshListenable: refreshNotifier,
+    debugLogDiagnostics: true,
 
-    // Redirect berdasarkan status autentikasi.
+    // ========================================================
+    // AUTHENTICATION REDIRECT
+    // ========================================================
+
     redirect: (context, state) {
       final authAsync = ref.read(authStateProvider);
       final location = state.matchedLocation;
 
-      // Sedang loading bootstrap.
-      if (authAsync.isLoading) {
-        return location == Routes.splash
-            ? null
-            : Routes.splash;
-      }
+      // ------------------------------------------------------
+      // AUTH LOADING OR ERROR
+      // ------------------------------------------------------
 
-      // Jika terjadi error.
-      if (authAsync.hasError) {
-        return location == Routes.splash
-            ? null
-            : Routes.splash;
+      if (authAsync.isLoading || authAsync.hasError) {
+        if (location == Routes.splash) {
+          return null;
+        }
+
+        return Routes.splash;
       }
 
       final auth = authAsync.requireValue;
 
-      return switch (auth) {
-        AuthLoading() => Routes.splash,
+      // ------------------------------------------------------
+      // AUTH LOADING
+      // ------------------------------------------------------
 
-      // Onboarding.
-      // PIN Setup sekarang diizinkan.
-        AuthNeedsOnboarding() =>
-        _allowed(
-          location,
-          const [
-            Routes.welcome,
-            Routes.createProfile,
-            Routes.pinSetup,
-          ],
-        )
-            ? null
-            : Routes.welcome,
+      if (auth is AuthLoading) {
+        if (location == Routes.splash) {
+          return null;
+        }
 
-      // Pengaturan PIN.
-        AuthNeedsPin() =>
-        _allowed(
-          location,
-          const [
-            Routes.pinSetup,
-            Routes.pinUnlock,
-          ],
-        )
-            ? null
-            : Routes.pinUnlock,
+        return Routes.splash;
+      }
 
-      // Pembuatan workspace.
-        AuthNeedsWorkspace() =>
-        _allowed(
-          location,
-          const [
-            Routes.createWorkspace,
-          ],
-        )
-            ? null
-            : Routes.createWorkspace,
+      // ------------------------------------------------------
+      // ONBOARDING
+      // ------------------------------------------------------
 
-      // Pengguna sudah siap masuk aplikasi.
-        AuthReady() =>
-        _allowed(
-          location,
-          [
-            ..._mainAppRoutes,
-            Routes.createWorkspace,
-          ],
-        )
-            ? null
-            : Routes.home,
-      };
+      if (auth is AuthNeedsOnboarding) {
+        if (_isOnboardingLocation(location)) {
+          return null;
+        }
+
+        return Routes.welcome;
+      }
+
+      // ------------------------------------------------------
+      // PIN AUTHENTICATION
+      // ------------------------------------------------------
+
+      if (auth is AuthNeedsPin) {
+        if (_isPinLocation(location)) {
+          return null;
+        }
+
+        return Routes.pinUnlock;
+      }
+
+      // ------------------------------------------------------
+      // WORKSPACE
+      // ------------------------------------------------------
+
+      if (auth is AuthNeedsWorkspace) {
+        if (location == Routes.createWorkspace) {
+          return null;
+        }
+
+        return Routes.createWorkspace;
+      }
+
+      // ------------------------------------------------------
+      // AUTH READY
+      // ------------------------------------------------------
+
+      if (auth is AuthReady) {
+        if (_isMainAppLocation(location)) {
+          return null;
+        }
+
+        return Routes.home;
+      }
+
+      // ------------------------------------------------------
+      // FALLBACK
+      // ------------------------------------------------------
+
+      return Routes.splash;
     },
 
+    // ========================================================
+    // ROUTES CONFIGURATION
+    // ========================================================
+
     routes: [
-      // =====================================
-      // SPLASH SCREEN
-      // =====================================
+
+      // ======================================================
+      // SPLASH
+      // ======================================================
+
       GoRoute(
         path: Routes.splash,
-        builder: (_, __) => const SplashScreen(),
+        builder: (context, state) {
+          return const SplashScreen();
+        },
       ),
 
-      // =====================================
-      // WELCOME SCREEN
-      // =====================================
+      // ======================================================
+      // WELCOME
+      // ======================================================
+
       GoRoute(
         path: Routes.welcome,
-        builder: (_, __) => const WelcomeScreen(),
+        builder: (context, state) {
+          return const WelcomeScreen();
+        },
       ),
 
-      // =====================================
+      // ======================================================
       // CREATE PROFILE
-      // =====================================
+      // ======================================================
+
       GoRoute(
         path: Routes.createProfile,
-        builder: (_, __) => const CreateProfileScreen(),
+        builder: (context, state) {
+          return const CreateProfileScreen();
+        },
       ),
 
-      // =====================================
+      // ======================================================
       // PIN SETUP
-      // =====================================
+      // ======================================================
+
       GoRoute(
         path: Routes.pinSetup,
-        builder: (_, state) {
+        builder: (context, state) {
           return PinSetupScreen(
             displayName:
             state.uri.queryParameters['name'] ?? '',
@@ -156,25 +335,112 @@ final routerProvider = Provider<GoRouter>((ref) {
         },
       ),
 
-      // =====================================
+      // ======================================================
       // PIN UNLOCK
-      // =====================================
+      // ======================================================
+
       GoRoute(
         path: Routes.pinUnlock,
-        builder: (_, __) => const PinUnlockScreen(),
+        builder: (context, state) {
+          return const PinUnlockScreen();
+        },
       ),
 
-      // =====================================
+      // ======================================================
       // CREATE WORKSPACE
-      // =====================================
+      // ======================================================
+
       GoRoute(
         path: Routes.createWorkspace,
-        builder: (_, __) => const CreateWorkspaceScreen(),
+        builder: (context, state) {
+          return const CreateWorkspaceScreen();
+        },
       ),
 
-      // =====================================
-      // MAIN APP - 5 TAB
-      // =====================================
+      // ======================================================
+      // ACCOUNTS
+      // ======================================================
+
+      GoRoute(
+        path: Routes.accounts,
+        builder: (context, state) {
+          return const AccountListScreen();
+        },
+        routes: [
+
+          // Add account
+
+          GoRoute(
+            path: 'new',
+            builder: (context, state) {
+              return const AccountFormScreen();
+            },
+          ),
+
+          // Edit account
+
+          GoRoute(
+            path: ':id/edit',
+            builder: (context, state) {
+              return AccountFormScreen(
+                accountId: state.pathParameters['id'],
+              );
+            },
+          ),
+        ],
+      ),
+
+      // ======================================================
+      // CATEGORIES
+      // ======================================================
+
+      GoRoute(
+        path: Routes.categories,
+        builder: (context, state) {
+          return const CategoryListScreen();
+        },
+        routes: [
+
+          // Add category
+
+          GoRoute(
+            path: 'new',
+            builder: (context, state) {
+              return CategoryFormScreen(
+                initialType:
+                state.uri.queryParameters['type'],
+              );
+            },
+          ),
+
+          // Edit category
+
+          GoRoute(
+            path: ':id/edit',
+            builder: (context, state) {
+              return CategoryFormScreen(
+                categoryId: state.pathParameters['id'],
+              );
+            },
+          ),
+        ],
+      ),
+
+      // ======================================================
+      // TAG MANAGEMENT
+      // ======================================================
+
+      GoRoute(
+        path: Routes.tags,
+        builder: (context, state) {
+          return const TagManagementScreen();
+        },
+      ),
+
+      // ======================================================
+      // MAIN APPLICATION
+      // ======================================================
+
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
           return AppShell(
@@ -183,12 +449,17 @@ final routerProvider = Provider<GoRouter>((ref) {
         },
 
         branches: [
+
+          // --------------------------------------------------
           // 1. HOME
+          // --------------------------------------------------
+
           StatefulShellBranch(
+            navigatorKey: _homeNavigatorKey,
             routes: [
               GoRoute(
                 path: Routes.home,
-                builder: (_, __) {
+                builder: (context, state) {
                   return const PlaceholderScreen(
                     title: 'Home',
                     icon: Icons.home,
@@ -198,12 +469,16 @@ final routerProvider = Provider<GoRouter>((ref) {
             ],
           ),
 
+          // --------------------------------------------------
           // 2. TRANSAKSI
+          // --------------------------------------------------
+
           StatefulShellBranch(
+            navigatorKey: _transactionNavigatorKey,
             routes: [
               GoRoute(
                 path: Routes.transactions,
-                builder: (_, __) {
+                builder: (context, state) {
                   return const PlaceholderScreen(
                     title: 'Transaksi',
                     icon: Icons.receipt_long,
@@ -213,12 +488,16 @@ final routerProvider = Provider<GoRouter>((ref) {
             ],
           ),
 
+          // --------------------------------------------------
           // 3. ANGGARAN
+          // --------------------------------------------------
+
           StatefulShellBranch(
+            navigatorKey: _budgetNavigatorKey,
             routes: [
               GoRoute(
                 path: Routes.budget,
-                builder: (_, __) {
+                builder: (context, state) {
                   return const PlaceholderScreen(
                     title: 'Anggaran',
                     icon: Icons.pie_chart,
@@ -228,12 +507,16 @@ final routerProvider = Provider<GoRouter>((ref) {
             ],
           ),
 
+          // --------------------------------------------------
           // 4. LAPORAN
+          // --------------------------------------------------
+
           StatefulShellBranch(
+            navigatorKey: _reportNavigatorKey,
             routes: [
               GoRoute(
                 path: Routes.reports,
-                builder: (_, __) {
+                builder: (context, state) {
                   return const PlaceholderScreen(
                     title: 'Laporan',
                     icon: Icons.bar_chart,
@@ -243,12 +526,16 @@ final routerProvider = Provider<GoRouter>((ref) {
             ],
           ),
 
+          // --------------------------------------------------
           // 5. PROFIL
+          // --------------------------------------------------
+
           StatefulShellBranch(
+            navigatorKey: _profileNavigatorKey,
             routes: [
               GoRoute(
                 path: Routes.profile,
-                builder: (_, __) {
+                builder: (context, state) {
                   return const ProfileScreen();
                 },
               ),
@@ -258,44 +545,23 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
     ],
   );
+
+  // ========================================================
+  // DISPOSE
+  // ========================================================
+
+  ref.onDispose(() {
+    router.dispose();
+    refreshNotifier.dispose();
+  });
+
+  return router;
 });
 
-// =====================================
-// DAFTAR HALAMAN UTAMA
-// =====================================
-const _mainAppRoutes = <String>[
-  Routes.home,
-  Routes.transactions,
-  Routes.budget,
-  Routes.reports,
-  Routes.profile,
-];
+// ============================================================
+// APP SHELL
+// ============================================================
 
-// Memeriksa apakah halaman diizinkan.
-bool _allowed(
-    String location,
-    List<String> allowed,
-    ) {
-  return allowed.contains(location);
-}
-
-// =====================================
-// RIVERPOD → GOROUTER REFRESH
-// =====================================
-class _RouterRefreshNotifier extends ChangeNotifier {
-  _RouterRefreshNotifier(Ref ref) {
-    ref.listen(
-      authStateProvider,
-          (_, __) {
-        notifyListeners();
-      },
-    );
-  }
-}
-
-// =====================================
-// MAIN APP SHELL
-// =====================================
 class AppShell extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
 
@@ -304,6 +570,22 @@ class AppShell extends StatelessWidget {
     required this.navigationShell,
   });
 
+  // ==========================================================
+  // NAVIGATION HANDLER
+  // ==========================================================
+
+  void _onDestinationSelected(int index) {
+    navigationShell.goBranch(
+      index,
+      initialLocation:
+      index == navigationShell.currentIndex,
+    );
+  }
+
+  // ==========================================================
+  // BUILD UI
+  // ==========================================================
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -311,17 +593,12 @@ class AppShell extends StatelessWidget {
 
       bottomNavigationBar: NavigationBar(
         selectedIndex: navigationShell.currentIndex,
-
-        onDestinationSelected: (index) {
-          navigationShell.goBranch(
-            index,
-            initialLocation:
-            index == navigationShell.currentIndex,
-          );
-        },
+        onDestinationSelected: _onDestinationSelected,
 
         destinations: const [
+
           // HOME
+
           NavigationDestination(
             icon: Icon(Icons.home_outlined),
             selectedIcon: Icon(Icons.home),
@@ -329,6 +606,7 @@ class AppShell extends StatelessWidget {
           ),
 
           // TRANSAKSI
+
           NavigationDestination(
             icon: Icon(Icons.receipt_long_outlined),
             selectedIcon: Icon(Icons.receipt_long),
@@ -336,6 +614,7 @@ class AppShell extends StatelessWidget {
           ),
 
           // ANGGARAN
+
           NavigationDestination(
             icon: Icon(Icons.pie_chart_outline),
             selectedIcon: Icon(Icons.pie_chart),
@@ -343,6 +622,7 @@ class AppShell extends StatelessWidget {
           ),
 
           // LAPORAN
+
           NavigationDestination(
             icon: Icon(Icons.bar_chart_outlined),
             selectedIcon: Icon(Icons.bar_chart),
@@ -350,6 +630,7 @@ class AppShell extends StatelessWidget {
           ),
 
           // PROFIL
+
           NavigationDestination(
             icon: Icon(Icons.person_outline),
             selectedIcon: Icon(Icons.person),

@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+
 /// Profil lokal pada perangkat.
 /// Blueprint §9: id, display_name, pin_hash, created_at.
 ///

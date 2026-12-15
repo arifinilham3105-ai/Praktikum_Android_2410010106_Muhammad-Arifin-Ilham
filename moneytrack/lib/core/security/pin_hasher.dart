@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 import 'dart:math';
 
@@ -30,10 +29,7 @@ class PinHasher {
   static String generateSalt() {
     final random = Random.secure();
 
-    final bytes = List<int>.generate(
-      _saltLength,
-          (_) => random.nextInt(256),
-    );
+    final bytes = List<int>.generate(_saltLength, (_) => random.nextInt(256));
 
     return base64Encode(bytes);
   }
@@ -48,11 +44,7 @@ class PinHasher {
   }
 
   /// Verifikasi PIN.
-  static bool verify(
-      String pin,
-      String salt,
-      String expectedHash,
-      ) {
+  static bool verify(String pin, String salt, String expectedHash) {
     final actualHash = hash(pin, salt);
 
     if (actualHash.length != expectedHash.length) {
@@ -63,8 +55,7 @@ class PinHasher {
     var result = 0;
 
     for (var i = 0; i < actualHash.length; i++) {
-      result |= actualHash.codeUnitAt(i) ^
-      expectedHash.codeUnitAt(i);
+      result |= actualHash.codeUnitAt(i) ^ expectedHash.codeUnitAt(i);
     }
 
     return result == 0;

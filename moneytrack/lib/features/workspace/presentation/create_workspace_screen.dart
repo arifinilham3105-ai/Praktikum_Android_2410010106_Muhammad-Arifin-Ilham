@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -12,8 +11,7 @@ class CreateWorkspaceScreen extends ConsumerStatefulWidget {
       _CreateWorkspaceScreenState();
 }
 
-class _CreateWorkspaceScreenState
-    extends ConsumerState<CreateWorkspaceScreen> {
+class _CreateWorkspaceScreenState extends ConsumerState<CreateWorkspaceScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameCtrl = TextEditingController();
 
@@ -38,10 +36,7 @@ class _CreateWorkspaceScreenState
     try {
       await ref
           .read(authStateProvider.notifier)
-          .createWorkspaceAndSelect(
-        name: _nameCtrl.text.trim(),
-        type: _type,
-      );
+          .createWorkspaceAndSelect(name: _nameCtrl.text.trim(), type: _type);
 
       // Setelah berhasil, auth state akan berubah
       // dan router mengarahkan pengguna ke Home.
@@ -81,7 +76,7 @@ class _CreateWorkspaceScreenState
 
               Text(
                 'Buat workspace baru Anda. '
-                    'Workspace memisahkan data keuangan.',
+                'Workspace memisahkan data keuangan.',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
 
@@ -147,17 +142,13 @@ class _CreateWorkspaceScreenState
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Theme.of(context)
-                        .colorScheme
-                        .errorContainer,
+                    color: Theme.of(context).colorScheme.errorContainer,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
                     _error!,
                     style: TextStyle(
-                      color: Theme.of(context)
-                          .colorScheme
-                          .onErrorContainer,
+                      color: Theme.of(context).colorScheme.onErrorContainer,
                     ),
                   ),
                 ),
@@ -169,13 +160,13 @@ class _CreateWorkspaceScreenState
                 onPressed: _submitting ? null : _submit,
                 child: _submitting
                     ? const SizedBox(
-                  height: 20,
-                  width: 20,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: Colors.white,
-                  ),
-                )
+                        height: 20,
+                        width: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
                     : const Text('Buat Workspace'),
               ),
             ],

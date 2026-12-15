@@ -1,4 +1,3 @@
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/app_database.dart';
@@ -12,10 +11,7 @@ class SessionState {
   final AppProfile? activeProfile;
   final Workspace? activeWorkspace;
 
-  const SessionState({
-    this.activeProfile,
-    this.activeWorkspace,
-  });
+  const SessionState({this.activeProfile, this.activeWorkspace});
 
   SessionState copyWith({
     AppProfile? activeProfile,
@@ -24,17 +20,18 @@ class SessionState {
     bool clearWorkspace = false,
   }) {
     return SessionState(
-      activeProfile:
-      clearProfile ? null : (activeProfile ?? this.activeProfile),
-      activeWorkspace:
-      clearWorkspace ? null : (activeWorkspace ?? this.activeWorkspace),
+      activeProfile: clearProfile
+          ? null
+          : (activeProfile ?? this.activeProfile),
+      activeWorkspace: clearWorkspace
+          ? null
+          : (activeWorkspace ?? this.activeWorkspace),
     );
   }
 }
 
 /// Provider untuk session aplikasi.
-final sessionProvider =
-NotifierProvider<SessionNotifier, SessionState>(
+final sessionProvider = NotifierProvider<SessionNotifier, SessionState>(
   SessionNotifier.new,
 );
 
@@ -53,9 +50,7 @@ class SessionNotifier extends Notifier<SessionState> {
   }
 
   void setWorkspace(Workspace workspace) {
-    state = state.copyWith(
-      activeWorkspace: workspace,
-    );
+    state = state.copyWith(activeWorkspace: workspace);
   }
 
   void logout() {
@@ -64,8 +59,7 @@ class SessionNotifier extends Notifier<SessionState> {
 }
 
 /// Provider autentikasi utama.
-final authStateProvider =
-AsyncNotifierProvider<AuthNotifier, AuthState>(
+final authStateProvider = AsyncNotifierProvider<AuthNotifier, AuthState>(
   AuthNotifier.new,
 );
 
@@ -76,19 +70,13 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
     final session = ref.watch(sessionProvider);
 
     // Jika profil dan workspace sudah aktif.
-    if (session.activeProfile != null &&
-        session.activeWorkspace != null) {
-      return AuthReady(
-        session.activeProfile!,
-        session.activeWorkspace!,
-      );
+    if (session.activeProfile != null && session.activeWorkspace != null) {
+      return AuthReady(session.activeProfile!, session.activeWorkspace!);
     }
 
     // Jika profil sudah aktif tetapi belum memiliki workspace.
     if (session.activeProfile != null) {
-      return AuthNeedsWorkspace(
-        session.activeProfile!,
-      );
+      return AuthNeedsWorkspace(session.activeProfile!);
     }
 
     // Periksa profil yang tersimpan.
@@ -147,15 +135,10 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
     final repo = ref.read(profileRepositoryProvider);
 
     // Pembuatan profil dan penyimpanan PIN dilakukan repository.
-    final profile = await repo.createProfile(
-      displayName: cleanName,
-      pin: pin,
-    );
+    final profile = await repo.createProfile(displayName: cleanName, pin: pin);
 
     // Simpan ID profil aktif.
-    await ref
-        .read(secureStorageProvider)
-        .saveActiveProfileId(profile.id);
+    await ref.read(secureStorageProvider).saveActiveProfileId(profile.id);
 
     // Aktifkan session.
     ref.read(sessionProvider.notifier).setProfile(profile);
@@ -207,9 +190,7 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
   Future<void> logoutAndForget() async {
     ref.read(sessionProvider.notifier).logout();
 
-    await ref
-        .read(secureStorageProvider)
-        .clearActiveProfileId();
+    await ref.read(secureStorageProvider).clearActiveProfileId();
 
     ref.invalidateSelf();
   }
